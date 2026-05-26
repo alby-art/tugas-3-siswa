@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Serbaguna</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#e3f2fd;
+}
+
+/* NAVBAR */
+nav{
+    background:#1565c0;
+    padding:15px;
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+nav button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background:white;
+    color:#1565c0;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+nav button:hover{
+    background:#bbdefb;
+}
+
+/* HALAMAN */
+.page{
+    display:none;
+    padding:20px;
+}
+
+.active{
+    display:block;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#1565c0;
+    margin-bottom:20px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.btn{
+    background:#1565c0;
+    color:white;
+    margin-top:10px;
+}
+
+.btn:hover{
+    background:#0d47a1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th, table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#1565c0;
+    color:white;
+}
+
+.total{
+    margin-top:20px;
+    font-size:20px;
+    font-weight:bold;
+    color:#1565c0;
+}
+
+canvas{
+    margin-top:20px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <button onclick="showPage('kasir')">🛒 kasir</button>
+    <button onclick="showPage('kalkulator')">💰%keuntungan</button>
+    <button onclick="showPage('parkir')">🅿️ Parkir</button>
+</nav>
+
+<!-- ================= KASIR ================= -->
+<div id="kasir" class="page active">
+
+<div class="container">
+
+<h1>🛒 Kasir Supermarket</h1>
+
+<input type="text" id="nama" placeholder="Nama Barang">
+<input type="number" id="harga" placeholder="Harga Barang">
+<input type="number" id="stok" placeholder="Stok Barang">
+<input type="number" id="diskon" placeholder="Diskon (%)">
+<input type="number" id="jumlah" placeholder="Jumlah Beli">
+
+<button class="btn" onclick="tambahBarang()">Tambah Barang</button>
+
+<table>
+<thead>
+<tr>
+<th>Nama</th>
+<th>Harga</th>
+<th>Stok</th>
+<th>Diskon</th>
+<th>Jumlah</th>
+<th>Total</th>
+<th>Keuntungan</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+</table>
+
+<div class="total">
+Total Belanja: Rp <span id="total">0</span>
+</div>
+
+<div class="total">
+Total Keuntungan: Rp <span id="keuntunganTotal">0</span>
+</div>
+
+</div>
+</div>
+
+<!-- ================= KALKULATOR ================= -->
+<div id="kalkulator" class="page">
+
+<div class="container">
+
+<h1>💰 Kalkulator Harga Jual</h1>
+
+<input type="number" id="modal" placeholder="Harga Modal">
+
+<input type="number" id="persen" placeholder="Keuntungan (%)">
+
+<button class="btn" onclick="hitung()">Hitung</button>
+
+<div class="total" id="hasil"></div>
+
+<canvas id="chartModalJual"></canvas>
+
+</div>
+</div>
+
+<!-- ================= PARKIR ================= -->
+<div id="parkir" class="page">
+
+<div class="container">
+
+<h1>🅿️ Hitung Parkir</h1>
+
+<input type="text" id="namaPelanggan" placeholder="Nama Pelanggan">
+
+<select id="jenis">
+<option value="motor">Motor</option>
+<option value="mobil">Mobil</option>
+</select>
+
+<label>Waktu Masuk</label>
+<input type="datetime-local" id="masuk">
+
+<label>Waktu Keluar</label>
+<input type="datetime-local" id="keluar">
+
+<button class="btn" onclick="hitungParkir()">Hitung Parkir</button>
+
+<div class="total" id="hasilParkir"></div>
+
+</div>
+</div>
+
+<script>
+
+/* ================= NAVBAR ================= */
+
+function showPage(pageId){
+
+    let pages = document.querySelectorAll(".page");
+
+    pages.forEach(page=>{
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+}
+
+/* ================= KASIR ================= */
+
+let tbody = document.getElementById("tbody");
+
+let totalBelanja = 0;
+
+let totalKeuntungan = 0;
+
+function tambahBarang(){
+
+    let nama = document.getElementById("nama").value;
+
+    let harga = parseInt(document.getElementById("harga").value);
+
+    let stok = parseInt(document.getElementById("stok").value);
+
+    let diskon = parseInt(document.getElementById("diskon").value);
+
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+
+    if(nama == "" || isNaN(harga) || isNaN(stok) || isNaN(diskon) || isNaN(jumlah)){
+        alert("Isi semua data!");
+        return;
+    }
+
+    let hargaDiskon = harga - (harga * diskon / 100);
+
+    let subtotal = hargaDiskon * jumlah;
+
+    let keuntungan = subtotal * 20 / 100;
+
+    totalBelanja += subtotal;
+
+    totalKeuntungan += keuntungan;
+
+    document.getElementById("total").innerHTML = totalBelanja;
+
+    document.getElementById("keuntunganTotal").innerHTML = totalKeuntungan;
+
+    let row = `
+    <tr>
+        <td>${nama}</td>
+        <td>Rp ${harga}</td>
+        <td>${stok}</td>
+        <td>${diskon}%</td>
+        <td>${jumlah}</td>
+        <td>Rp ${subtotal}</td>
+        <td>Rp ${keuntungan}</td>
+    </tr>
+    `;
+
+    tbody.innerHTML += row;
+}
+
+/* ================= KALKULATOR ================= */
+
+let chart;
+
+function hitung(){
+
+    let modal = parseFloat(document.getElementById("modal").value);
+
+    let persen = parseFloat(document.getElementById("persen").value);
+
+    let hargaJual = modal + (modal * persen / 100);
+
+    document.getElementById("hasil").innerHTML =
+    "Harga Jual: Rp " + hargaJual.toLocaleString("id-ID");
+
+    const ctx = document.getElementById('chartModalJual');
+
+    if(chart){
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+        type:'bar',
+        data:{
+            labels:['Modal','Harga Jual'],
+            datasets:[{
+                data:[modal,hargaJual],
+                backgroundColor:['green','blue']
+            }]
+        }
+    });
+}
+
+/* ================= PARKIR ================= */
+
+function hitungParkir(){
+
+    let jenis = document.getElementById("jenis").value;
+
+    let masuk = new Date(document.getElementById("masuk").value);
+
+    let keluar = new Date(document.getElementById("keluar").value);
+
+    let selisih = Math.ceil((keluar - masuk)/(1000*60*60));
+
+    let biaya = 0;
+
+    if(jenis == "motor"){
+        biaya = 2000 + ((selisih-2)>0?(selisih-2)*1000:0);
+    }else{
+        biaya = 5000 + ((selisih-2)>0?(selisih-2)*2000:0);
+    }
+
+    document.getElementById("hasilParkir").innerHTML =
+    "Total Bayar: Rp " + biaya.toLocaleString("id-ID");
+}
+
+</script>
+
+</body>
+</html>

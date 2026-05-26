@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalkulator Harga Jual</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      text-align: center;
+      width: 450px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    h1 {
+      color: #2a5298;
+      margin-bottom: 25px;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #333;
+      text-align: left;
+    }
+    input {
+      padding: 10px;
+      margin-top: 5px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.4s;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #185a9d, #43cea2);
+      transform: scale(1.08);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .hasil {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #1e3c72;
+    }
+    canvas {
+      margin-top: 30px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ Kalkulator Harga Jual ✨</h1>
+    
+    <label>Harga Modal (Rp):</label>
+    <input type="number" id="modal" placeholder="contoh: 1500000">
+    
+    <label>Keuntungan yang diinginkan (%):</label>
+    <input type="number" id="persen" placeholder="contoh: 20">
+    
+    <button onclick="hitung()">Hitung Harga Jual</button>
+    
+    <div class="hasil" id="hasil"></div>
+    
+    <canvas id="chartModalJual"></canvas>
+  </div>
+  
+  <script>
+    let chart; // variabel chart global
+    
+    function hitung() {
+      let modal = parseFloat(document.getElementById("modal").value);
+      let persen = parseFloat(document.getElementById("persen").value);
+      
+      if (isNaN(modal) || isNaN(persen) || modal <= 0) {
+        document.getElementById("hasil").innerHTML = "⚠️ Masukkan angka yang valid!";
+        return;
+      }
+      
+      let hargaJual = modal + (modal * persen / 100);
+      
+      document.getElementById("hasil").innerHTML = 
+        `💎 Harga jual yang cocok: Rp ${hargaJual.toLocaleString("id-ID")} <br>
+         (Keuntungan ${persen}% dari modal Rp ${modal.toLocaleString("id-ID")})`;
+      
+      // Buat chart
+      const ctx = document.getElementById('chartModalJual').getContext('2d');
+      
+      if (chart) {
+        chart.destroy(); // hapus chart lama jika ada
+      }
+      
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Modal', 'Harga Jual'],
+          datasets: [{
+            label: 'Perbandingan Modal vs Harga Jual',
+            data: [modal, hargaJual],
+            backgroundColor: ['#43cea2', '#185a9d']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: 'Grafik Perbandingan',
+              color: '#2a5298',
+              font: { size: 18 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Rp ' + context.raw.toLocaleString("id-ID");
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: value => 'Rp ' + value.toLocaleString("id-ID") }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parkir Pintar</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#e3f2fd;
+    padding:20px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#1565c0;
+    margin-bottom:20px;
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:15px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    border:none;
+    background:#1565c0;
+    color:white;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0d47a1;
+}
+
+.hasil{
+    margin-top:25px;
+    background:#f5f5f5;
+    padding:20px;
+    border-radius:10px;
+}
+
+.baris{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.total{
+    font-size:22px;
+    color:#c62828;
+    font-weight:bold;
+    border-top:2px dashed #999;
+    padding-top:10px;
+}
+
+.riwayat{
+    margin-top:25px;
+}
+
+.item{
+    background:#f1f1f1;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🅿️ Hitung Parkir</h1>
+
+<label>Nama Pelanggan</label>
+<input type="text" id="namaPelanggan">
+
+<label>Jenis Kendaraan</label>
+<select id="jenis">
+    <option value="motor">🏍️ Motor</option>
+    <option value="mobil">🚙 Mobil</option>
+</select>
+
+<label>Waktu Masuk</label>
+<input type="datetime-local" id="masuk">
+
+<label>Waktu Keluar</label>
+<input type="datetime-local" id="keluar">
+
+<button onclick="hitungParkir()">Hitung Biaya</button>
+
+<div class="hasil">
+
+    <div class="baris">
+        <span>👤 Nama</span>
+        <span id="namaTampil">-</span>
+    </div>
+
+    <div class="baris">
+        <span>⏱️ Durasi</span>
+        <span id="durasi">-</span>
+    </div>
+
+    <div class="baris">
+        <span>🚗 Kendaraan</span>
+        <span id="jenisTampil">-</span>
+    </div>
+
+    <div class="baris total">
+        <span>Total Bayar</span>
+        <span id="totalBayar">Rp 0</span>
+    </div>
+
+    <div style="margin-top:15px;">
+        <b>Catatan:</b>
+        <div id="catatan">-</div>
+    </div>
+
+</div>
+
+<button onclick="simpanRiwayat()">💾 Simpan Riwayat</button>
+
+<div class="riwayat">
+
+<h2>📋 Riwayat</h2>
+
+<div id="daftarRiwayat"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const namaInput = document.getElementById("namaPelanggan");
+
+const jenisInput = document.getElementById("jenis");
+
+const masukInput = document.getElementById("masuk");
+
+const keluarInput = document.getElementById("keluar");
+
+const namaTampil = document.getElementById("namaTampil");
+
+const durasiText = document.getElementById("durasi");
+
+const jenisTampil = document.getElementById("jenisTampil");
+
+const totalBayar = document.getElementById("totalBayar");
+
+const catatan = document.getElementById("catatan");
+
+const daftarRiwayat = document.getElementById("daftarRiwayat");
+
+let dataTerakhir = {};
+
+function formatRupiah(angka){
+
+    return new Intl.NumberFormat("id-ID", {
+        style:"currency",
+        currency:"IDR",
+        minimumFractionDigits:0
+    }).format(angka);
+}
+
+function hitungParkir(){
+
+    let nama = namaInput.value.trim();
+
+    let jenis = jenisInput.value;
+
+    let masuk = new Date(masukInput.value);
+
+    let keluar = new Date(keluarInput.value);
+
+    if(isNaN(masuk) || isNaN(keluar)){
+
+        alert("Isi waktu dengan benar!");
+
+        return;
+    }
+
+    if(keluar <= masuk){
+
+        alert("Waktu keluar harus lebih besar!");
+
+        return;
+    }
+
+    let selisihMenit = Math.floor((keluar - masuk)/(1000*60));
+
+    let jam = Math.floor(selisihMenit/60);
+
+    let menit = selisihMenit % 60;
+
+    let jamBayar = Math.ceil(selisihMenit/60);
+
+    let teksDurasi;
+
+    if(jam == 0){
+
+        teksDurasi = `${menit} menit`;
+
+    }else if(menit == 0){
+
+        teksDurasi = `${jam} jam`;
+
+    }else{
+
+        teksDurasi = `${jam} jam ${menit} menit`;
+    }
+
+    let biaya = 0;
+
+    let tarifAwal;
+
+    let tarifPerJam;
+
+    let maxBayar;
+
+    if(jenis == "motor"){
+
+        tarifAwal = 2000;
+
+        tarifPerJam = 1000;
+
+        maxBayar = 30000;
+
+        jenisTampil.innerHTML = "🏍️ Motor";
+
+    }else{
+
+        tarifAwal = 5000;
+
+        tarifPerJam = 2000;
+
+        maxBayar = 60000;
+
+        jenisTampil.innerHTML = "🚙 Mobil";
+    }
+
+    if(jamBayar <= 2){
+
+        biaya = tarifAwal;
+
+    }else{
+
+        biaya = tarifAwal + ((jamBayar - 2) * tarifPerJam);
+    }
+
+    if(biaya > maxBayar){
+
+        biaya = maxBayar;
+    }
+
+    namaTampil.innerHTML = nama || "(Tidak diisi)";
+
+    durasiText.innerHTML =
+    `${teksDurasi} (dibulatkan ${jamBayar} jam)`;
+
+    totalBayar.innerHTML = formatRupiah(biaya);
+
+    let teksCatatan;
+
+    if(jamBayar <= 2){
+
+        teksCatatan =
+        `Parkir ≤ 2 jam → bayar flat ${formatRupiah(tarifAwal)}`;
+
+    }else{
+
+        teksCatatan =
+        `Parkir ${jamBayar} jam → tambahan ${(jamBayar-2)} jam`;
+    }
+
+    if(biaya == maxBayar){
+
+        teksCatatan +=
+        ` | Maksimal harian tercapai`;
+    }
+
+    catatan.innerHTML = teksCatatan;
+
+    dataTerakhir = {
+        nama:nama || "(Tidak diisi)",
+        jenis:jenisTampil.innerHTML,
+        durasi:teksDurasi,
+        total:formatRupiah(biaya)
+    };
+}
+
+function simpanRiwayat(){
+
+    if(!dataTerakhir.nama){
+
+        alert("Hitung dulu!");
+
+        return;
+    }
+
+    let div = document.createElement("div");
+
+    div.className = "item";
+
+    div.innerHTML = `
+    <b>${dataTerakhir.nama}</b><br>
+    ${dataTerakhir.jenis}<br>
+    ⏱️ ${dataTerakhir.durasi}<br>
+    💰 ${dataTerakhir.total}
+    `;
+
+    daftarRiwayat.prepend(div);
+}
+
+</script>
+
+</body>
+</html>
